@@ -37,6 +37,8 @@ The path every qualified lead follows:
 
 Level 2 starts at step 1. Level 3 skips straight to step 2 with the growth team.
 
+**Campaign type.** The table above is the Thinking Math flow. When the campaign is for Math Journeys, or no campaign type is given, a lead that would be Level 1 goes to Level 2 (a BDR call) if their district's PARR is over $100k or unknown; districts with PARR filled and up to $100k stay at Level 1.
+
 When unsure between two levels, the system picks the higher one. A rep can always step a lead down, but a serious lead sent the wrong way may not come back.
 
 ## What changes for each team

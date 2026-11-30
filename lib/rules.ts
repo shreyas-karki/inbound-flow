@@ -1,3 +1,4 @@
+import { campaignLabel, isThinkingMathOnly } from "./campaign";
 import { rulesConfig } from "./config";
 import type { Decision, Level, RoleGroup, SfContext, StarbridgeResult, Submission } from "./types";
 
@@ -181,6 +182,22 @@ export function applyLevelPolicy(decision: Decision, sub: Submission, sf: SfCont
     if (decision.level === 3 && role !== "Principal") return setLevel(decision, 2, "Assistant principals get a BDR Discovery.");
   }
   return decision;
+}
+
+/**
+ * Runs last, after the level policy and the First Touch floor. A "Thinking Math" campaign is left exactly as it was.
+ * For "Math Journeys" or an empty campaign type (rulesConfig.campaignLevel1), a Level 1 lead moves to a Level 2 BDR
+ * Discovery when the district's Total PARR is over maxParr or unknown; with PARR filled and up to maxParr it stays at
+ * Level 1. Other levels (0, 2, 3) and existing owners are never touched.
+ */
+export function applyCampaignPolicy(decision: Decision, sub: Submission, sf: SfContext): Decision {
+  if (decision.level !== 1 || decision.route === "owner" || isThinkingMathOnly(sub)) return decision;
+  const parr = sf.account?.parr;
+  const { maxParr } = rulesConfig.campaignLevel1;
+  if (parr !== undefined && parr <= maxParr) return decision;
+  const campaign = campaignLabel(sub) || "No campaign type";
+  const size = parr === undefined ? "no PARR in Salesforce" : `$${Math.round(parr).toLocaleString("en-US")} PARR`;
+  return setLevel(decision, 2, `${campaign}: Level 1 moved to a BDR Discovery (${size}; over $${maxParr / 1000}k or unknown).`);
 }
 
 /** Innovamat staff testing the form: scored like a real lead, but flagged and never written to Salesforce. */

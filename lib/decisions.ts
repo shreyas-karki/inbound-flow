@@ -2,6 +2,7 @@
 // submission within seconds of each other; the first caller scores it and the second reuses the answer,
 // so the calendar the lead sees always matches the level in Slack.
 // Upstash Redis on Vercel (shared by every instance); an in-memory Map locally and in tests.
+import { campaignProducts } from "./campaign";
 import { config } from "./config";
 import type { Submission } from "./types";
 
@@ -64,7 +65,10 @@ export function defaultStore(): Store {
  * carry the district search ID where the browser has the name.
  */
 export function decisionKey(sub: Submission): string {
-  return ["decision", sub.email, sub.job_title, sub.adoption_timeline].map((s) => s.trim().toLowerCase()).join("|");
+  // The campaign type changes the level (rules.ts applyCampaignPolicy), so it is part of the key: the page and Make
+  // must send the same campaign type to share one decision.
+  return ["decision", sub.email, sub.job_title, sub.adoption_timeline, campaignProducts(sub.campaign_type).join("+")]
+    .map((s) => s.trim().toLowerCase()).join("|");
 }
 
 export const DECISION_TTL_SEC = 2 * 60 * 60;

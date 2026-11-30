@@ -15,6 +15,8 @@ export const SubmissionSchema = z.object({
   // "When is your district planning to adopt a new math curriculum?"
   // (Unbounce ID: when_is_your_district_planning_to_adopt_a_new_math_curriculum)
   adoption_timeline: z.string().trim().optional().default(""),
+  // Optional: "Thinking Math", "Math Journeys", both, or empty (lib/campaign.ts). Make may send null or an array.
+  campaign_type: z.preprocess((v) => (v == null ? "" : Array.isArray(v) ? v.map(String).join(", ") : String(v)), z.string().trim()),
   utm_source: z.string().optional().default(""),
   utm_medium: z.string().optional().default(""),
   utm_campaign: z.string().optional().default(""),

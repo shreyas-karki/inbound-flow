@@ -11,7 +11,9 @@
   var FIELDS = [
     "first_name", "last_name", "email", "school", "state", "country", "user_profile",
     "when_is_your_district_planning_to_adopt_a_new_math_curriculum", "message",
-    "utm_source", "utm_medium", "utm_campaign", "utm_content"
+    "utm_source", "utm_medium", "utm_campaign", "utm_content",
+    // Optional hidden field: "Thinking Math" or "Math Journeys". Must match what Make sends to /api/tier.
+    "campaign_type"
   ];
   var captured = null;
 

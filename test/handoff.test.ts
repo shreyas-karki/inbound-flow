@@ -121,7 +121,7 @@ describe("Make's Salesforce handoff", () => {
     // Make's handoff with $604k PARR landed under a second later and got the cached answer back. Here the teacher is
     // adopting soon: with no PARR the page gives a Discovery, and Make's $604k PARR (over $150k) takes it away.
     const { d, calls } = deps({ handoffWaitMs: 50, scorer: async () => ({ level: 2, route: "bdr", reason: "Teacher adopting soon.", source: "claude" }) });
-    const lead = { ...fixture("level2"), data: { ...fixture("level2").data, school: ["Cicero SD 99 - Cicero, Cook County"], state: [""], message: [""], when_is_your_district_planning_to_adopt_a_new_math_curriculum: ["SY27-28"] } };
+    const lead = { ...fixture("level2"), data: { ...fixture("level2").data, school: ["Cicero SD 99 - Cicero, Cook County"], state: [""], message: [""], when_is_your_district_planning_to_adopt_a_new_math_curriculum: ["SY27-28"], campaign_type: ["Thinking Math"] } };
     const page = await handleSubmission({ ...lead.data, page_url: lead.page_url }, { ...d, salesforce: { ...d.salesforce, lookup: async () => { throw new Error("SSO"); } } });
     await page.background;
     expect(page.body).toMatchObject({ level: 2 });
