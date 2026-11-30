@@ -65,7 +65,7 @@ describe("/api/tier", () => {
       owner: [3, "owner", "Sample KAM"],
     };
     for (const [name, [level, route, host]] of Object.entries(expected)) {
-      const out = await handleTier(SECRET, fixture(name), deps().d, SECRET);
+      const out = await handleTier(SECRET, { ...fixture(name), campaign_type: "Thinking Math" }, deps().d, SECRET);
       expect(out.body, name).toMatchObject({ level, route, host_name: host });
     }
   });
@@ -106,7 +106,7 @@ describe("/api/tier", () => {
 
   it("a scorer error becomes Level 2 with fallback: true, except for teachers, whose level the rules decide", async () => {
     const broken: Scorer = async () => { throw new Error("Claude down"); };
-    const f = fixture("level1");
+    const f = { ...fixture("level1"), campaign_type: "Thinking Math" };
     const principal = { ...f, data: { ...f.data, user_profile: ["Principal"] } };
     expect((await handleTier(SECRET, principal, deps({ scorer: broken }).d, SECRET)).body).toMatchObject({ ok: true, level: 2, route: "bdr", fallback: true });
     expect((await handleTier(SECRET, f, deps({ scorer: broken }).d, SECRET)).body).toMatchObject({ ok: true, level: 1, route: "email", fallback: true });

@@ -303,6 +303,8 @@ $("#form").addEventListener("submit", async (e) => {
   err.hidden = true;
 
   for (const k of UTM) data[k] = params.get(k) || "";
+  // This form is the Thinking Math samples form: keep its flow unless the link names another campaign type.
+  data.campaign_type = params.get("campaign_type") || "Thinking Math";
   data.page_url = location.origin + location.pathname;
   data.form_started_at = startedAt;
 

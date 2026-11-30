@@ -15,7 +15,8 @@ const deps = (): Deps & { posts: string[] } => {
     routing: async () => EMPTY_TABLES, store: memoryStore(), actionsOwner: "app", posts,
   };
 };
-const base = { name: "Dana", surname: "W", email: "d@example.org", country: "United States of America" };
+// These cases describe the Thinking Math flow; campaign types are covered in test/campaign.test.ts.
+const base = { name: "Dana", surname: "W", email: "d@example.org", country: "United States of America", campaign_type: "Thinking Math" };
 
 describe("handleSubmission (mock mode)", () => {
   vi.spyOn(console, "log").mockImplementation(() => {});

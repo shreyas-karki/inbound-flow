@@ -2,6 +2,7 @@
 // Slack message. Make then does the acting (Salesforce, Slack, Task, SMS, Iterable). Always answers 200 with
 // something Make can route on, so a lead is never dropped; failures become Level 2 with fallback: true.
 import { timingSafeEqual } from "node:crypto";
+import { campaignLabel } from "./campaign";
 import { config } from "./config";
 import { DECISION_TTL_SEC, decisionKey } from "./decisions";
 import { saveHandoff, toSfContext } from "./handoff";
@@ -25,6 +26,8 @@ interface TierRequest {
   page_url?: string;
   page_name?: string;
   salesforce?: unknown;
+  /** Optional: "Thinking Math", "Math Journeys", both, or empty (lib/campaign.ts). Wins over a campaign_type in data. */
+  campaign_type?: unknown;
 }
 
 export async function handleTier(secret: string | undefined, raw: unknown, deps: Deps = defaultDeps(), expected = config.tierSecret): Promise<TierResponse> {
@@ -33,7 +36,11 @@ export async function handleTier(secret: string | undefined, raw: unknown, deps:
   const started = Date.now();
   const req = (raw && typeof raw === "object" ? raw : {}) as TierRequest;
   const data = typeof req.data === "string" ? safeJson(req.data) : req.data;
-  const parsed = parseSubmission({ ...(data && typeof data === "object" ? data : {}), page_url: req.page_url });
+  const parsed = parseSubmission({
+    ...(data && typeof data === "object" ? data : {}),
+    page_url: req.page_url,
+    ...(req.campaign_type !== undefined ? { campaign_type: req.campaign_type } : {}),
+  });
   if (!parsed.success) {
     const fields = [...new Set(parsed.error.issues.map((i) => i.path.join(".")))].join(", ");
     log({ event: "tier", error: `Invalid form data: ${fields}`, page_name: req.page_name });
@@ -69,6 +76,7 @@ export async function handleTier(secret: string | undefined, raw: unknown, deps:
     const body = tierBody(sub, value, cached);
     log({
       event: "tier", caller: "make", cached, owner_override: ownerOverride, late_handoff: lateOwner || lateAccount, email: sub.email, role: sub.job_title, school: sub.school, state: value.state,
+      campaign_type: campaignLabel(sub),
       level: value.decision.level, route: value.decision.route, source: value.decision.source, reason: value.decision.reason,
       host: value.host.name, host_source: value.host.source, page_name: req.page_name,
       sf_source: value.sf.source ?? "app", sf_handoff: Boolean(handoff), sf_owner: value.sf.existingOwner?.name,
@@ -95,6 +103,8 @@ export function tierBody(sub: Submission, d: Decided, cached: boolean): Record<s
     fallback: decision.source === "fallback",
     internal_test: isInternalTest(sub.email),
     decision_maker: isDecisionMaker(sub.job_title),
+    // The campaign type as understood: "Thinking Math", "Math Journeys", both, or "" (empty or unknown).
+    campaign_type: campaignLabel(sub),
     state: d.state ?? null,
     host_name: host.name,
     host_user_id: host.userId ?? null,
@@ -128,7 +138,8 @@ function fallback(sub: Submission | undefined, reason: string): Record<string, u
   const who = sub ? `*${sub.name} ${sub.surname}* (${sub.job_title}) · ${sub.school} · ${sub.email}` : "a lead with incomplete form data";
   return {
     ok: true, level: 2, route: "bdr", meeting: "discovery", reason, source: "fallback", fallback: true,
-    internal_test: sub ? isInternalTest(sub.email) : false, decision_maker: sub ? isDecisionMaker(sub.job_title) : false, state: null,
+    internal_test: sub ? isInternalTest(sub.email) : false, decision_maker: sub ? isDecisionMaker(sub.job_title) : false,
+    campaign_type: sub ? campaignLabel(sub) : "", state: null,
     host_name: null, host_user_id: null, host_source: null, also_add: "", booking_url: null,
     state_gm: null, state_contributors: "", discovery_owner: null,
     starbridge_score: null, starbridge_fit: null, starbridge_signal: null, starbridge_summary: null,

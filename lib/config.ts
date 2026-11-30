@@ -156,6 +156,12 @@ export const rulesConfig = {
     signalBands: ["Hot"],
     reviewWords: /\b(curricul\w*|adopt\w*|review\w*|committee|pilot\w*|evaluat\w*|RFP)\b/i,
   },
+  // Campaign type (lib/campaign.ts). A "Thinking Math" campaign keeps the flow above unchanged. For "Math Journeys" or
+  // an empty campaign type, a lead that would end at Level 1 moves to a Level 2 BDR Discovery when its district's
+  // Total PARR is over maxParr or unknown (no matched account, or no PARR on it). PARR filled and up to maxParr: Level 1.
+  campaignLevel1: {
+    maxParr: 100000, // Salesforce Total PARR, USD (district)
+  },
   // Enterprise override (Prynce, Nov 24 2026): Prynce opens enterprise districts, so a teacher or coach at a large
   // district adopting soon books their Level 2 Discovery on his calendar instead of a BDR's (or instead of the Level 1
   // email). It is not a First Touch: those are for decision makers. "Large" is
